@@ -100,8 +100,9 @@ checks:
       cd /var/tmp/images
 
       # Installs the other providers. dev_overrides covers apko, so init runs
-      # before it is set.
-      terraform init -input=false
+      # before it is set. -lockfile=readonly fails on a provider the images
+      # repo's .terraform.lock.hcl does not pin, instead of adding it.
+      terraform init -input=false -lockfile=readonly
 
       cat > /var/tmp/terraformrc <<EOF
       provider_installation {
