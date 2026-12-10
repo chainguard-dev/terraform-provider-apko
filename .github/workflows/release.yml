@@ -118,7 +118,7 @@ jobs:
 
       - id: import_gpg
         if: steps.check.outputs.need_release == 'yes'
-        uses: chainguard-actions/crazy-max-ghaction-import-gpg@0f20ca9d8d4612864666b16a2b7521cbd1bf96f3 # v7.0.0
+        uses: chainguard-actions/crazy-max-ghaction-import-gpg@1577282e16a31590634b94666d876770b25e521d # v7.1.0
         with:
           gpg_private_key: ${{ steps.secrets.outputs.token }}
 
