@@ -5,6 +5,7 @@ import (
 
 	"chainguard.dev/apko/pkg/build/types"
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"gopkg.in/yaml.v2"
@@ -188,6 +189,74 @@ archs:
 
 			if diff := cmp.Diff(want, got); diff != "" {
 				t.Fatal(diff)
+			}
+		})
+	}
+}
+
+// TestRoundtripNullFields checks that a null attribute in an object does not
+// stop the fields that follow it from being assigned. Unset pointer fields
+// (such as a path's uid and gid, or a user's gid) become null attributes.
+func TestRoundtripNullFields(t *testing.T) {
+	tests := []struct {
+		name string
+		want types.ImageConfiguration
+	}{{
+		name: "directory without uid or gid",
+		want: types.ImageConfiguration{
+			Paths: []types.PathMutation{{
+				Path:        "/var/lib/app",
+				Type:        "directory",
+				Permissions: 0o755,
+				Recursive:   true,
+			}},
+		},
+	}, {
+		name: "symlink without uid or gid",
+		want: types.ImageConfiguration{
+			Paths: []types.PathMutation{{
+				Path:   "/usr/bin/app",
+				Type:   "symlink",
+				Source: "/opt/app/bin/app",
+			}},
+		},
+	}, {
+		name: "user without gid",
+		want: types.ImageConfiguration{
+			Accounts: types.ImageAccounts{
+				Users: []types.User{{
+					UserName: "app",
+					UID:      1000,
+					Shell:    "/bin/sh",
+					HomeDir:  "/home/app",
+				}},
+			},
+		},
+	}, {
+		name: "fields after unset layering",
+		want: types.ImageConfiguration{
+			Format: types.LayerFormatTar,
+			Certificates: &types.ImageCertificates{
+				Providers: []string{"ca-certificates-bundle"},
+			},
+		},
+	}}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			val, diags := generateValue(test.want)
+			if diags.HasError() {
+				t.Fatalf("generateValue() = %v", diags.Errors())
+			}
+
+			var got types.ImageConfiguration
+			if diags := assignValue(val, &got); diags.HasError() {
+				t.Fatalf("assignValue() = %v", diags.Errors())
+			}
+
+			// Nil maps round trip as empty maps.
+			if diff := cmp.Diff(test.want, got, cmpopts.EquateEmpty()); diff != "" {
+				t.Errorf("assignValue() (-want, +got): %s", diff)
 			}
 		})
 	}

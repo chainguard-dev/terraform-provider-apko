@@ -358,7 +358,8 @@ func assignValueReflect(in attr.Value, out reflect.Value) diag.Diagnostics {
 
 			if val.IsNull() {
 				out.Field(i).Set(reflect.Zero(sf.Type))
-				return nil
+				delete(fl, *tag)
+				continue
 			}
 
 			diags := assignValueReflect(val, indirect(out.Field(i)))
