@@ -30,7 +30,7 @@ environment:
     TF_VAR_target_repository: localhost:5005/tf-apko
     # The apko the reproducibility check rebuilds with. The deps agent
     # (.chainguard/deps.yaml) keeps it on chainguard.dev/apko's release.
-    APKO_IMAGE: ghcr.io/wolfi-dev/apko:latest@sha256:b1a9819d265ce8e44b222c54fe5ca423323067ad1efb53c489adc2e7d793df2f
+    APKO_IMAGE: ghcr.io/wolfi-dev/apko:latest@sha256:e9be5bf7dbd175b516b579af68e33c258533e9dc69bde3bfdd61f86e4321f60c
 
 # One instance per image. pytorch and lean, with their reproducibility
 # rebuilds, overflow medium's disk and memory, so they run on xlarge-disk.
