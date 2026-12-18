@@ -17,7 +17,7 @@ require (
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
 	golang.org/x/sync v0.25.0
 	gopkg.in/yaml.v2 v2.4.0
-	k8s.io/apimachinery v0.37.3
+	k8s.io/apimachinery v0.37.4
 )
 
 require (
